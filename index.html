@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة سايبر جارد - الأمن السيبراني</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <style>
+        /* ---------------------------------- */
+        /* 1. المتغيرات والألوان الأساسية (الوضع النهاري/الليلي) */
+        /* ---------------------------------- */
+        :root {
+            /* نهاري (Default) */
+            --bg-color: #f8f9fa;
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --text-color: #343a40;
+            --card-bg: #ffffff;
+            --border-color: #e9ecef;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --font-family: 'Arial', sans-serif;
+        }
+
+        .dark-mode {
+            /* ليلي */
+            --bg-color: #121212;
+            --primary-color: #4a90e2; /* أزرق فاخر */
+            --secondary-color: #8c8c8c;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border-color: #3a3a3a;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+        }
+
+        /* ---------------------------------- */
+        /* 2. الأنماط العامة (General Styles) */
+        /* ---------------------------------- */
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.5s, color 0.5s;
+            direction: rtl; /* الافتراضي عربي */
+            text-align: right;
+        }
+
+        h1, h2, h3, h4, p { margin: 0 0 10px 0; }
+
+        .container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            text-align: center;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+        }
+
+        .metric-card h2 {
+            font-size: 2.5em;
+            color: var(--primary-color);
+        }
+
+        /* ---------------------------------- */
+        /* 3. شريط التنقل (Navbar) والتفضيلات */
+        /* ---------------------------------- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .controls button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            font-size: 1.2em;
+            margin-left: 10px;
+            transition: color 0.3s;
+        }
+
+        /* ---------------------------------- */
+        /* 4. صفحة تسجيل الدخول (Login Page) */
+        /* ---------------------------------- */
+        #login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--bg-color);
+            transition: background-color 0.5s;
+        }
+
+        .login-box {
+            width: 350px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-box input[type="text"],
+        .login-box input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .login-box button:hover {
+            background-color: var(--success-color);
+        }
+
+        .login-box a {
+            display: block;
+            margin-top: 15px;
+            color: var(--secondary-color);
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        /* ---------------------------------- */
+        /* 5. لوحة القياس (Dashboard Styles) */
+        /* ---------------------------------- */
+        #dashboard { display: none; }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* الخريطة (محاكاة) */
+        #global-map {
+            position: relative;
+            height: 350px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><rect width="100%" height="100%" fill="%23e0f7fa"/><circle cx="200" cy="150" r="10" fill="red"/><circle cx="500" cy="300" r="7" fill="yellow"/><circle cx="750" cy="250" r="5" fill="gray"/></svg>'); /* محاكاة خريطة بسيطة */
+            background-color: #e0f7fa;
+            background-size: cover;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .alert-dot {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .dot-high { background-color: var(--danger-color); top: 100px; right: 80px; }
+        .dot-medium { background-color: var(--warning-color); top: 250px; left: 150px; }
+        .dot-low { background-color: var(--secondary-color); top: 50px; left: 450px; }
+
+        /* الشات بوت (محاكاة) */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+            height: 400px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--primary-color);
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 900;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .chatbot-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .chatbot-body {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chatbot-input {
+            padding: 10px;
+            display: flex;
+        }
+
+        .chatbot-input input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* الثغرات والتقارير */
+        .vulnerability-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .vulnerability-list li {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        /* ---------------------------------- */
+        /* 6. تعديلات اللغة (Language Adjustments) */
+        /* ---------------------------------- */
+        [lang="en"] {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-box">
+            <h2 style="text-align: center; color: var(--primary-color);">تسجيل الدخول - CyberGuard</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="اسم المستخدم أو البريد" required>
+                <input type="password" id="password" placeholder="كلمة المرور" required>
+                <button type="submit" id="login-btn">دخول</button>
+                <a href="#">نسيت كلمة المرور؟</a>
+                <a href="#">إنشاء حساب جديد</a>
+            </form>
+        </div>
+    </div>
+
+    <nav class="navbar" id="main-navbar" style="display: none;">
+        <div class="logo">CyberGuard 🛡️</div>
+        <div class="controls">
+            <button id="mode-toggle" title="الوضع الليلي/النهاري"><span class="material-icons">dark_mode</span></button>
+            <button id="lang-toggle" title="تغيير اللغة"><span class="material-icons">language</span></button>
+            <button id="logout-btn" title="تسجيل الخروج"><span class="material-icons">logout</span></button>
+        </div>
+    </nav>
+
+    <div id="dashboard" class="container">
+        <div class="dashboard-header">
+            <h2>مرحباً بك يا <span id="welcome-user">البطل</span>!</h2>
+            <p id="realtime-update">آخر تحديث: <span id="update-time">--</span></p>
+        </div>
+
+        <div class="grid-3">
+            <div class="card metric-card">
+                <p>إجمالي الهجمات عالمياً</p>
+                <h2 id="total-attacks">--</h2>
+                <small>مقارنة بالأمس: <span id="attack-delta" style="color: var(--success-color);">+0%</span></small>
+            </div>
+            <div class="card metric-card">
+                <p>هجمات عالية الخطورة</p>
+                <h2 id="high-risk-attacks">--</h2>
+                <small>مقارنة بالأمس: <span id="high-risk-delta" style="color: var(--danger-color);">+0%</span></small>
+            </div>
+            <div class="card metric-card">
+                <p>إنذارات اليوم</p>
+                <h2 id="alerts-count">--</h2>
+                <small>تنبيهات جديدة: 🔔</small>
+            </div>
+        </div>
+
+        <div class="grid-3" style="grid-template-columns: 2fr 1fr;">
+            <div class="card">
+                <h3>🗺️ خريطة الهجمات العالمية الحية</h3>
+                <div id="global-map">
+                    <div class="alert-dot dot-high" title="الولايات المتحدة: خسائر 5M$, خطر عالي"></div>
+                    <div class="alert-dot dot-medium" title="الصين: خسائر 1.2M$, خطر متوسط"></div>
+                    <div class="alert-dot dot-low" title="ألمانيا: خسائر 0.5M$, خطر منخفض"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📊 توزيع الهجمات</h3>
+                <p>النوع:</p>
+                <div style="height: 100px; background-color: #f0f0f0;">
+                    <p style="text-align: center; color: var(--secondary-color); padding-top: 30px;">مكان للرسوم البيانية</p>
+                </div>
+                <p style="margin-top: 15px;">المصدر:</p>
+                <ul style="list-style-type: '🌎 '; padding-right: 20px;">
+                    <li>أوروبا الشرقية (35%)</li>
+                    <li>آسيا (25%)</li>
+                    <li>أمريكا الشمالية (20%)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card vulnerability-list">
+            <h3>🕳️ ثغرات اليوم وأسبابها</h3>
+            <ul>
+                <li onclick="showVulnerabilityDetails('Phishing')">🎣 هجوم التصيد (Phishing) - 5200 هجمة</li>
+                <li onclick="showVulnerabilityDetails('DDoS')">💣 هجوم حجب الخدمة (DDoS) - 1500 هجمة</li>
+                <li onclick="showVulnerabilityDetails('Malware')">🦠 برامج خبيثة (Malware) - 800 هجمة</li>
+            </ul>
+        </div>
+        
+        <div class="card" style="background-color: var(--danger-color); color: white;">
+            <h3>🔬 تحدي الهاكر الأخلاقي (Hacker Arena)</h3>
+            <p>هل أنت مستعد لاكتشاف الثغرات؟ **ابدأ التجربة المعزولة الآن!**</p>
+            <button style="background-color: white; color: var(--danger-color); padding: 10px 20px; border-radius: 8px; border: none;">بدء تحدي SQL Injection</button>
+        </div>
+    </div>
+    
+    <div class="chatbot-toggle" id="chatbot-toggle">
+        <span class="material-icons">smart_toy</span>
+    </div>
+    
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-header">🤖 سايبر جيني</div>
+        <div class="chatbot-body" id="chatbot-messages">
+            <p style="text-align: right; color: var(--primary-color);">**سايبر جيني:** مرحباً، أنا متخصص في الأمن السيبراني. كيف يمكنني مساعدتك؟</p>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" placeholder="اكتب سؤالك هنا..." id="chatbot-input-field">
+            <button style="background: var(--primary-color); color: white; border: none; padding: 5px 10px; margin-right: 5px;" onclick="simulateChatResponse()">إرسال</button>
+        </div>
+    </div>
+
+    <script>
+        // العناصر الأساسية
+        const html = document.documentElement;
+        const body = document.body;
+        const modeToggle = document.getElementById('mode-toggle');
+        const langToggle = document.getElementById('lang-toggle');
+        const loginPage = document.getElementById('login-page');
+        const dashboard = document.getElementById('dashboard');
+        const navbar = document.getElementById('main-navbar');
+        const loginForm = document.getElementById('login-form');
+        const welcomeUser = document.getElementById('welcome-user');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        let isDarkMode = false;
+        let isArabic = true;
+
+        // محاكاة البيانات اللحظية
+        function updateRealtimeData() {
+            const now = new Date();
+            document.getElementById('update-time').textContent = now.toLocaleTimeString();
+            
+            // محاكاة الزيادة اللحظية
+            const attacks = Math.floor(Math.random() * (150000 - 100000 + 1)) + 100000;
+            const highRisk = Math.floor(attacks * 0.15);
+            const alerts = Math.floor(Math.random() * 50) + 10;
+            const delta = (Math.random() * 5 - 2.5).toFixed(2); // نسبة عشوائية بين -2.5% و +2.5%
+
+            document.getElementById('total-attacks').textContent = attacks.toLocaleString();
+            document.getElementById('high-risk-attacks').textContent = highRisk.toLocaleString();
+            document.getElementById('alerts-count').textContent = alerts;
+            
+            const deltaElement = document.getElementById('attack-delta');
+            deltaElement.textContent = `${delta > 0 ? '+' : ''}${delta}%`;
+            deltaElement.style.color = delta > 0 ? 'var(--danger-color)' : 'var(--success-color)';
+        }
+
+        // ----------------- وظائف الواجهة -----------------
+
+        // 1. التبديل بين الوضع الليلي/النهاري
+        modeToggle.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            body.classList.toggle('dark-mode', isDarkMode);
+            modeToggle.querySelector('.material-icons').textContent = isDarkMode ? 'light_mode' : 'dark_mode';
+            // تحديث تصميم الخريطة حسب الوضع (للمحاكاة فقط)
+            const map = document.getElementById('global-map');
+            map.style.filter = isDarkMode ? 'invert(0.9) hue-rotate(180deg)' : 'none';
+        });
+
+        // 2. التبديل بين اللغات
+        langToggle.addEventListener('click', () => {
+            isArabic = !isArabic;
+            html.lang = isArabic ? 'ar' : 'en';
+            html.dir = isArabic ? 'rtl' : 'ltr';
+            document.body.style.textAlign = isArabic ? 'right' : 'left';
+            
+            // في مشروع حقيقي يتم هنا تحديث جميع النصوص
+            alert(isArabic ? 'تم التبديل إلى الإنجليزية (يجب تحديث المحتوى يدوياً في المشروع الحقيقي)' : 'Switched to Arabic (Content needs to be updated manually in real project)');
+        });
+
+        // 3. محاكاة تسجيل الدخول
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            
+            // محاكاة عملية تحقق ناجحة
+            loginPage.style.display = 'none';
+            navbar.style.display = 'flex';
+            dashboard.style.display = 'block';
+            welcomeUser.textContent = username || 'البطل';
+            
+            // بدء تحديث البيانات اللحظي
+            updateRealtimeData();
+            setInterval(updateRealtimeData, 3000); // تحديث كل 3 ثوانٍ
+        });
+        
+        // 4. تسجيل الخروج
+        logoutBtn.addEventListener('click', () => {
+            loginPage.style.display = 'flex';
+            navbar.style.display = 'none';
+            dashboard.style.display = 'none';
+        });
+
+        // 5. تفاصيل الهجمات (محاكاة)
+        function showVulnerabilityDetails(type) {
+            const details = {
+                'Phishing': "هجمات التصيد: يتم خداع المستخدمين لتقديم معلوماتهم. الحل: لا تضغط على الروابط المشبوهة وتأكد من هوية المرسل.",
+                'DDoS': "هجوم حجب الخدمة: يتم إغراق الخوادم بطلبات وهمية لإيقافها. الحل: استخدام خدمات الحماية السحابية ضد DDoS.",
+                'Malware': "البرامج الخبيثة: برامج تضر بجهازك. الحل: تثبيت برامج مكافحة الفيروسات وتحديثها بانتمرار."
+            };
+            alert(`تفاصيل ${type}:\n${details[type]}`);
+        }
+        
+        // 6. وظيفة الشات بوت
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotContainer = document.getElementById('chatbot-container');
+
+        chatbotToggle.addEventListener('click', () => {
+            const isVisible = chatbotContainer.style.display === 'flex';
+            chatbotContainer.style.display = isVisible ? 'none' : 'flex';
+            chatbotToggle.style.display = isVisible ? 'flex' : 'none';
+        });
+        
+        function simulateChatResponse() {
+            const inputField = document.getElementById('chatbot-input-field');
+            const message = inputField.value.trim();
+            const messagesContainer = document.getElementById('chatbot-messages');
+
+            if (!message) return;
+
+            // عرض رسالة المستخدم
+            messagesContainer.innerHTML += `<p style="text-align: left; color: var(--secondary-color);">**أنت:** ${message}</p>`;
+
+            // محاكاة رد الشات بوت (سايبر جيني)
+            inputField.value = '';
+            setTimeout(() => {
+                const response = `**سايبر جيني:** سؤالك عن '${message}' مهم! يجب عليك التحقق دائماً من مصدر أي ملف قبل فتحه. هل لديك أسئلة أخرى؟`;
+                messagesContainer.innerHTML += `<p style="text-align: right; color: var(--primary-color);">${response}</p>`;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight; // التمرير للأسفل
+            }, 1000);
+        }
+
+        // إخفاء الـ dashboard في البداية
+        document.addEventListener('DOMContentLoaded', () => {
+            dashboard.style.display = 'none';
+            navbar.style.display = 'none';
+            
+            // تطبيق الوضع الليلي الافتراضي إذا كان متوفراً في نظام التشغيل
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                 modeToggle.click(); // تفعيل الوضع الليلي عند التحميل
+            }
+        });
+    </script>
+
+</body>
+</html>
